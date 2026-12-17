@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BREAD BASKET OMS</title>
+<style>
+:root{--ink:#34251d;--muted:#806f63;--paper:#f7f2eb;--card:#fffdf9;--wood:#6b432d;--line:#e8ddd1;--green:#496b50;--red:#a84e3e}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#38271e;color:#fff;padding:22px clamp(16px,4vw,48px);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-family:Georgia,serif;font-size:24px;letter-spacing:2px}.sub{color:#d9c7b8;font-size:12px;letter-spacing:1px}
+main{max-width:1300px;margin:28px auto;padding:0 18px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:24px;margin:0}h2{font-size:17px;margin:0 0 14px}.muted{color:var(--muted);font-size:13px}
+button,select,input,textarea{font:inherit}button{border:0;border-radius:9px;padding:10px 15px;background:var(--wood);color:white;cursor:pointer}button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.5}
+select,input,textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;background:white;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.panel,.metric{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:17px;box-shadow:0 3px 12px #4a2e1b0a}
+.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:23px;display:block;margin-top:4px}
+.columns{display:grid;grid-template-columns:minmax(310px, .9fr) minmax(420px,1.5fr);gap:16px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{font-size:12px;color:var(--muted);font-weight:650}
+.hint{background:#f4ece2;border-radius:8px;padding:10px;font-size:12px;color:#665044;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:650;font-size:11px}
+.tablewrap{overflow:auto}.status{display:inline-block;border-radius:99px;background:#efe5d9;padding:3px 8px;font-size:11px;white-space:nowrap}
+.fee{font-weight:700}.positive{color:var(--red)}.negative{color:var(--green)}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.small{font-size:11px}.empty{text-align:center;color:var(--muted);padding:30px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.columns{grid-template-columns:1fr}}
+@media(max-width:520px){.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}main{padding:0 12px}.metric strong{font-size:19px}}
+</style></head>
+<body>
+<header><div><div class="brand">BREAD BASKET</div><div class="sub">ORDER MANAGEMENT SYSTEM · PHASE 1</div></div><div><select id="lang" aria-label="Language" style="width:auto"><option value="ko">한국어</option><option value="vi">Tiếng Việt</option><option value="en">English</option></select></div></header>
+<main>
+<div class="toolbar"><div><h1 id="title">주문 통합 관리</h1><div class="muted" id="subtitle">모든 판매 채널의 주문과 배송비를 한 곳에서 관리합니다.</div></div><div class="actions"><button class="secondary" id="exportBtn">CSV 내보내기</button><button id="clearBtn" class="secondary">데모 데이터 초기화</button></div></div>
+<section class="grid">
+<div class="metric"><span id="mOrders">오늘 주문</span><strong id="ordersCount">0</strong></div>
+<div class="metric"><span id="mSales">상품 매출</span><strong id="salesTotal">0 ₫</strong></div>
+<div class="metric"><span id="mActual">실제 배송비</span><strong id="actualTotal">0 ₫</strong></div>
+<div class="metric"><span id="mStore">매장 배송비 부담</span><strong id="storeTotal">0 ₫</strong></div>
+</section>
+<div class="columns">
+<section class="panel"><h2 id="formTitle">새 주문 등록</h2>
+<form id="orderForm"><div class="formgrid">
+<div class="field"><label id="lCustomer">고객명</label><input name="customer" required placeholder="Customer name"></div>
+<div class="field"><label id="lPhone">전화번호</label><input name="phone" placeholder="+84"></div>
+<div class="field"><label id="lChannel">주문 채널</label><select name="channel"><option>매장 직접</option><option>전화</option><option>GrabFood</option><option>ShopeeFood</option><option>Delivery K</option><option>Facebook</option><option>Instagram</option><option>Zalo</option></select></div>
+<div class="field"><label id="lStatus">주문 상태</label><select name="status"><option>신규</option><option>확인</option><option>준비 중</option><option>포장 완료</option><option>배송 대기</option><option>배송 중</option><option>완료</option><option>취소</option></select></div>
+<div class="field"><label id="lSubtotal">상품 금액 (VND)</label><input name="subtotal" type="number" min="0" step="1000" required value="0"></div>
+<div class="field"><label id="lPromo">프로모션 / 할인 설명</label><input name="promo" placeholder="예: 주문 200k 이상 배송비 지원"></div>
+<div class="field"><label id="lProvider">배송 업체</label><select name="provider"><option>Green SM</option><option>Grab</option><option>직접 픽업 / 해당 없음</option></select></div>
+<div class="field"><label id="lActual">실제 배송비 (VND)</label><input name="actual" type="number" min="0" step="1000" value="0"></div>
+<div class="field"><label id="lCharged">고객 청구 배송비 (VND)</label><input name="charged" type="number" min="0" step="1000" value="0"></div>
+<div class="field"><label id="lAddress">배송 주소</label><input name="address" placeholder="Delivery address"></div>
+<div class="field full"><label id="lNotes">메모</label><textarea name="notes" rows="2" placeholder="Order / delivery notes"></textarea></div>
+<div class="field full"><div class="hint" id="feeHint">매장 부담 배송비 = 실제 배송비 − 고객 청구 배송비. 고객 청구액이 실제 배송비보다 크면 초과 청구액도 별도 표시합니다.</div></div>
+<div class="field full"><button type="submit" id="saveBtn">주문 저장</button></div>
+</div></form></section>
+<section class="panel"><div class="toolbar"><h2 id="listTitle">주문 목록</h2><select id="filter" style="width:auto"><option value="">전체 상태</option><option>신규</option><option>확인</option><option>준비 중</option><option>포장 완료</option><option>배송 대기</option><option>배송 중</option><option>완료</option><option>취소</option></select></div>
+<div class="tablewrap"><table><thead><tr><th>주문번호 / 고객</th><th>채널 / 상태</th><th>상품금액</th><th>실제 배송비</th><th>고객 청구</th><th>매장 부담</th><th></th></tr></thead><tbody id="ordersBody"></tbody></table><div class="empty" id="empty">등록된 주문이 없습니다.</div></div>
+</section></div>
+<p class="muted small" style="margin:18px 2px">Phase 1 prototype · 데이터는 현재 브라우저에만 저장됩니다. 실제 직원 공동 사용, 로그인, 서버 DB, 플랫폼 API 연동은 다음 단계에서 구성해야 합니다.</p>
+</main>
+<script>
+const KEY='bb_oms_phase1_orders';
+const demo=[{id:'BB-20261217-001',customer:'Demo customer',phone:'',channel:'ShopeeFood',status:'배송 중',subtotal:250000,promo:'프로모션: 배송비 일부 지원',provider:'Green SM',actual:50000,charged:30000,address:'Ho Chi Minh City',notes:''},{id:'BB-20261217-002',customer:'Walk-in customer',phone:'',channel:'매장 직접',status:'완료',subtotal:180000,promo:'',provider:'직접 픽업 / 해당 없음',actual:0,charged:0,address:'',notes:''}];
+let orders=JSON.parse(localStorage.getItem(KEY)||'null')||demo;
+const money=n=>new Intl.NumberFormat('vi-VN').format(Number(n)||0)+' ₫';
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(orders));render()}
+function render(){
+ const f=$('filter').value;const rows=orders.filter(o=>!f||o.status===f);
+ $('ordersCount').textContent=orders.length;$('salesTotal').textContent=money(orders.reduce((s,o)=>s+Number(o.subtotal||0),0));
+ $('actualTotal').textContent=money(orders.reduce((s,o)=>s+Number(o.actual||0),0));
+ $('storeTotal').textContent=money(orders.reduce((s,o)=>s+Number(o.actual||0)-Number(o.charged||0),0));
+ $('ordersBody').innerHTML=rows.map(o=>{const diff=Number(o.actual||0)-Number(o.charged||0);return '<tr><td><b>'+o.id+'</b><br>'+esc(o.customer)+'<br><span class="muted small">'+esc(o.phone||'')+'</span></td><td>'+esc(o.channel)+'<br><span class="status">'+esc(o.status)+'</span><br><span class="muted small">'+esc(o.provider)+'</span></td><td>'+money(o.subtotal)+'</td><td>'+money(o.actual)+'</td><td>'+money(o.charged)+'</td><td class="fee '+(diff>=0?'positive':'negative')+'">'+money(diff)+'</td><td><button class="secondary" onclick="advanceStatus(\''+o.id+'\')">상태 변경</button></td></tr>'}).join('');
+ $('empty').style.display=rows.length?'none':'block';
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function advanceStatus(id){const seq=['신규','확인','준비 중','포장 완료','배송 대기','배송 중','완료'];const o=orders.find(x=>x.id===id);if(!o)return;const i=seq.indexOf(o.status);o.status=seq[Math.min(i+1,seq.length-1)];save()}
+$('orderForm').addEventListener('submit',e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const date=new Date();const stamp=date.getFullYear()+String(date.getMonth()+1).padStart(2,'0')+String(date.getDate()).padStart(2,'0');const seq=String(orders.filter(o=>o.id.includes(stamp)).length+1).padStart(3,'0');orders.unshift({id:'BB-'+stamp+'-'+seq,...d,subtotal:+d.subtotal,actual:+d.actual,charged:+d.charged});save();e.target.reset();e.target.elements.subtotal.value=0;e.target.elements.actual.value=0;e.target.elements.charged.value=0});
+$('filter').addEventListener('change',render);
+$('clearBtn').addEventListener('click',()=>{if(confirm('브라우저에 저장된 OMS 주문 데이터를 데모 데이터로 초기화할까요?')){orders=demo;save()}});
+$('exportBtn').addEventListener('click',()=>{const cols=['id','customer','phone','channel','status','subtotal','promo','provider','actual','charged','store_burden','address','notes'];const lines=[cols.join(','),...orders.map(o=>cols.map(k=>{const v=k==='store_burden'?Number(o.actual)-Number(o.charged):o[k]??'';return '"'+String(v).replace(/"/g,'""')+'"'}).join(','))];const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bread-basket-orders.csv';a.click();URL.revokeObjectURL(a.href)});
+const translations={
+ko:{title:'주문 통합 관리',subtitle:'모든 판매 채널의 주문과 배송비를 한 곳에서 관리합니다.',mOrders:'등록 주문',mSales:'상품 매출 합계',mActual:'실제 배송비 합계',mStore:'매장 배송비 부담 합계',formTitle:'새 주문 등록',listTitle:'주문 목록',lCustomer:'고객명',lPhone:'전화번호',lChannel:'주문 채널',lStatus:'주문 상태',lSubtotal:'상품 금액 (VND)',lPromo:'프로모션 / 할인 설명',lProvider:'배송 업체',lActual:'실제 배송비 (VND)',lCharged:'고객 청구 배송비 (VND)',lAddress:'배송 주소',lNotes:'메모',feeHint:'매장 부담 배송비 = 실제 배송비 − 고객 청구 배송비. 고객 청구액이 실제 배송비보다 크면 초과 청구액도 별도 표시합니다.',saveBtn:'주문 저장',listEmpty:'등록된 주문이 없습니다.',exportBtn:'CSV 내보내기',clearBtn:'데모 데이터 초기화'},
+vi:{title:'Quản lý đơn hàng tập trung',subtitle:'Quản lý đơn hàng và phí giao hàng từ mọi kênh tại một nơi.',mOrders:'Tổng đơn hàng',mSales:'Tổng doanh thu sản phẩm',mActual:'Tổng phí giao thực tế',mStore:'Phí giao hàng cửa hàng chịu',formTitle:'Tạo đơn hàng mới',listTitle:'Danh sách đơn hàng',lCustomer:'Tên khách hàng',lPhone:'Số điện thoại',lChannel:'Kênh đặt hàng',lStatus:'Trạng thái đơn',lSubtotal:'Giá trị sản phẩm (VND)',lPromo:'Khuyến mãi / giảm giá',lProvider:'Đơn vị giao hàng',lActual:'Phí giao thực tế (VND)',lCharged:'Phí giao thu khách (VND)',lAddress:'Địa chỉ giao hàng',lNotes:'Ghi chú',feeHint:'Cửa hàng chịu = phí giao thực tế − phí thu khách. Nếu phí thu khách cao hơn, khoản chênh lệch sẽ được hiển thị riêng.',saveBtn:'Lưu đơn hàng',listEmpty:'Chưa có đơn hàng.',exportBtn:'Xuất CSV',clearBtn:'Đặt lại dữ liệu mẫu'},
+en:{title:'Unified Order Management',subtitle:'Manage orders and delivery costs from every sales channel in one place.',mOrders:'Total orders',mSales:'Product sales total',mActual:'Actual delivery fees',mStore:'Store-paid delivery total',formTitle:'Create new order',listTitle:'Order list',lCustomer:'Customer name',lPhone:'Phone number',lChannel:'Order channel',lStatus:'Order status',lSubtotal:'Product amount (VND)',lPromo:'Promotion / discount details',lProvider:'Delivery provider',lActual:'Actual delivery fee (VND)',lCharged:'Delivery fee charged to customer (VND)',lAddress:'Delivery address',lNotes:'Notes',feeHint:'Store-paid amount = actual delivery fee − customer charge. If the customer charge is higher, the surplus is shown as a negative store burden.',saveBtn:'Save order',listEmpty:'No orders registered.',exportBtn:'Export CSV',clearBtn:'Reset demo data'}
+};
+$('lang').addEventListener('change',e=>{const t=translations[e.target.value];Object.keys(t).forEach(k=>{if($(k))$(k).textContent=t[k]});$('empty').textContent=t.listEmpty});
+render();
+</script></body></html>
